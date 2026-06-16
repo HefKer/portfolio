@@ -6,7 +6,7 @@ const anchor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
 const links = [
   { href: anchor("projects-heading"), label: "Projects", match: null },
   { href: anchor("about-heading"), label: "About", match: null },
-  { href: "/resume", label: "Resume", match: "/resume" },
+  // { href: "/resume", label: "Resume", match: "/resume" },
   { href: anchor("contact-heading"), label: "Contact", match: null },
 ] as const;
 
