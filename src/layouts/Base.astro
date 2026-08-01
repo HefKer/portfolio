@@ -15,8 +15,9 @@ const {
   path = "/",
 } = Astro.props;
 
-const siteUrl = "https://hefker.dev";
-const canonical = `${siteUrl}${path}`;
+// Astro.site comes from `site` in astro.config.mjs (a URL object).
+// new URL(path, base) resolves cleanly — no double-slash from manual interpolation.
+const canonical = new URL(path, Astro.site).href;
 ---
 
 <!doctype html>
