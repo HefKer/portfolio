@@ -10,10 +10,6 @@ Personal portfolio at **hefker.dev** (Astro + Tailwind static site, Cloudflare P
 - `/notes` will use Content Collections (`src/content/`) — don't roll a custom Markdown loader.
 - No CMS/database/backend. If a feature seems to need server logic, reconsider before reaching for Workers.
 
-## Working style
-
-Owner is a solo dev learning web dev via this project. Explain *why* a pattern is used (Astro mental model, islands, content collections), not just what to type. Prefer idiomatic Astro over clever tricks. Write working code, no scaffolding TODOs.
-
 ## Agent skills
 
 ### Issue tracker
