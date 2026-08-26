@@ -29,8 +29,8 @@ const isActive = (match: string | null) =>
           <a
             href={l.href}
             class:list={[
-              "link link-hover",
-              isActive(l.match) && "font-medium text-base-content",
+              "link link-muted link-hover",
+              isActive(l.match) && "font-medium text-primary",
             ]}
             aria-current={isActive(l.match) ? "page" : undefined}
           >
