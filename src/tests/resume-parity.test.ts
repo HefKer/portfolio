@@ -48,6 +48,9 @@ beforeAll(async () => {
   printRoute = asText(printHtml);
 });
 
+/** The page's one JSON-LD block, tag and all. Its contents are tested in structured-data.test.ts. */
+const JSON_LD_BLOCK = /<script[^>]*application\/ld\+json[\s\S]*?<\/script>/;
+
 /** Collapsed the same way the rendered text is, so a wrapped YAML line matches. */
 const shared = (value: string) => value.replace(/\s+/g, " ").trim();
 
@@ -163,9 +166,10 @@ describe("the resume page", () => {
   });
 
   it("needs no JavaScript to collapse a position", () => {
-    // `<details>` is the whole mechanism. A script tag here would mean someone
-    // reached for JS to do what the element already does.
-    expect(pageHtml).not.toMatch(/<script/i);
+    // `<details>` is the whole mechanism. An executable script tag here would
+    // mean someone reached for JS to do what the element already does. The
+    // JSON-LD block below is data, not behaviour, so it is not counted.
+    expect(pageHtml.replace(JSON_LD_BLOCK, "")).not.toMatch(/<script/i);
   });
 });
 
@@ -205,3 +209,4 @@ describe("spoken languages", () => {
     }
   });
 });
+

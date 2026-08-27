@@ -8,10 +8,18 @@ import ProjectSection from "../components/resume/ProjectSection.astro";
 import SkillSection from "../components/resume/SkillSection.astro";
 import { resume } from "../data/resume";
 import { formatLocation } from "../data/resume-format";
+import { personJsonLd, serializeJsonLd } from "../data/resume-json-ld";
 
 const { basics, summary, work, leadership, education, skills, projects, awards, languages } =
   resume;
 const location = formatLocation(basics.location);
+
+// The resume as data, for a crawler. Only this page carries it — see
+// src/data/resume-json-ld.ts. `Astro.site` is undefined away from a real
+// build, and the block simply omits `url` there rather than guessing one.
+const structuredData = serializeJsonLd(
+  personJsonLd(resume, { url: Astro.site?.href }),
+);
 ---
 
 <Base
@@ -19,6 +27,10 @@ const location = formatLocation(basics.location);
   description={summary}
   path="/resume"
 >
+  {/* The resume as data. `is:inline` keeps Astro's bundler out of it: this is
+      not a script to run, and its type is what tells a crawler so. */}
+  <script type="application/ld+json" is:inline set:html={structuredData} />
+
   <section aria-labelledby="resume-heading">
     <h1 id="resume-heading" class="text-4xl sm:text-5xl font-medium tracking-tight">
       {basics.name}
