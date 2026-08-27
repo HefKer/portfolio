@@ -1,5 +1,7 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
+import { resume } from "../data/resume";
+import { profileUrl } from "../data/resume-basics";
 
 const projects = [
   {
@@ -15,7 +17,9 @@ const projects = [
       "This site — Astro + Tailwind on Cloudflare Pages, deployed from a GitHub repo on every push.",
     tags: ["Astro", "Tailwind", "TypeScript", "Cloudflare Pages"],
     github: "https://github.com/HefKer/portfolio",
-    live: "https://hefker.dev",
+    // This site, which the resume already states as a profile — one place for
+    // the URL, not two that can disagree about the domain.
+    live: profileUrl(resume.basics, "Website"),
   },
   {
     name: "HackHCC 2026",

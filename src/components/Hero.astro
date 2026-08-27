@@ -1,19 +1,26 @@
 ---
+import { resume } from "../data/resume";
+import { profileUrl } from "../data/resume-basics";
+
+// The email address and the profile URLs live in `basics` and nowhere else —
+// see src/data/resume-basics.ts. The wording below is the landing page's own.
+const { basics } = resume;
+
 const links = [
   {
-    href: "https://github.com/HefKer",
+    href: profileUrl(basics, "GitHub"),
     label: "GitHub",
     external: true,
     icon: "github",
   },
   {
-    href: "https://www.linkedin.com/in/nelson-j-aviles/",
+    href: profileUrl(basics, "LinkedIn"),
     label: "LinkedIn",
     external: true,
     icon: "linkedin",
   },
   {
-    href: "mailto:nelson@hefker.dev",
+    href: `mailto:${basics.email}`,
     label: "Email",
     external: false,
     icon: "mail",

@@ -1,5 +1,10 @@
 ---
+import { resume } from "../data/resume";
+import { profileUrl } from "../data/resume-basics";
 
+// Same facts the resume states, read from the same place — see
+// src/data/resume-basics.ts. The invitation below is this page's own words.
+const { basics } = resume;
 ---
 
 <section class="mt-20" aria-labelledby="contact-heading">
@@ -10,13 +15,13 @@
   </p>
   <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
     <li>
-      <a href="mailto:nelson@hefker.dev" class="link link-hover"
-        >nelson@hefker.dev</a
+      <a href={`mailto:${basics.email}`} class="link link-hover"
+        >{basics.email}</a
       >
     </li>
     <li>
       <a
-        href="https://github.com/HefKer"
+        href={profileUrl(basics, "GitHub")}
         target="_blank"
         rel="noopener noreferrer"
         class="link link-hover">GitHub</a
@@ -24,7 +29,7 @@
     </li>
     <li>
       <a
-        href="https://www.linkedin.com/in/nelson-j-aviles/"
+        href={profileUrl(basics, "LinkedIn")}
         target="_blank"
         rel="noopener noreferrer"
         class="link link-hover">LinkedIn</a
