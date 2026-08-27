@@ -25,6 +25,8 @@ const DOCUMENT_INPUTS = [
   "src/data/resume-schema.ts",
   "src/data/resume-format.ts",
   "src/pages/resume/print.astro",
+  "src/components/resume/PrintPositionSection.astro",
+  "src/components/resume/PrintEducationSection.astro",
   "src/styles/resume-print.css",
   "scripts/generate-resume-document.mjs",
   ".github/workflows/resume-document.yml",
@@ -69,7 +71,15 @@ describe("the resume document workflow", () => {
   });
 
   it("does not run on pushes that cannot change the document", () => {
-    const unrelated = ["src/components/Hero.astro", "README.md", "src/styles/global.css"];
+    const unrelated = [
+      "src/components/Hero.astro",
+      "README.md",
+      "src/styles/global.css",
+      // The page twins of the print components. Same directory, no effect on
+      // the document.
+      "src/components/resume/PositionSection.astro",
+      "src/components/resume/EducationSection.astro",
+    ];
     for (const path of unrelated) {
       expect(triggers.push.paths.some((glob: string) => matchesGlob(glob, path))).toBe(false);
     }

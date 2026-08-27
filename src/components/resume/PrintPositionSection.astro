@@ -1,0 +1,41 @@
+---
+// One resume section of positions, on the print route.
+//
+// The document twin of PositionSection.astro. Separate because the print route
+// deliberately loads no Tailwind and no theme — see src/styles/resume-print.css
+// — so the two can share text but never classes. No `<details>`: a document is
+// read as paper, where nothing can be expanded.
+import type { Position } from "../../data/resume-schema";
+import { formatSpan } from "../../data/resume-format";
+
+interface Props {
+  heading: string;
+  positions: Position[];
+}
+
+const { heading, positions } = Astro.props;
+---
+
+{
+  positions.length > 0 && (
+<section>
+  <h2>{heading}</h2>
+  {
+    positions.map((position) => (
+      <article class="position">
+        <div class="position-head">
+          <h3>{position.position}</h3>
+          <p class="dates">{formatSpan(position.startDate, position.endDate)}</p>
+        </div>
+        <p class="org">{position.name}</p>
+        <ul class="highlights">
+          {position.highlights.map((highlight) => (
+            <li>{highlight}</li>
+          ))}
+        </ul>
+      </article>
+    ))
+  }
+</section>
+  )
+}

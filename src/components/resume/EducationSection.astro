@@ -1,0 +1,42 @@
+---
+// The Education section on the resume page.
+//
+// A twin of PrintEducationSection.astro, for the same reason the position
+// components are twinned: the print route loads no Tailwind, so the two can
+// share text but never classes. Every string either renders comes from a
+// formatter both call, so neither can word a credential or a score its own way.
+import type { Education } from "../../data/resume-schema";
+import {
+  formatCredential,
+  formatScore,
+  formatSpan,
+  joinFacts,
+} from "../../data/resume-format";
+
+interface Props {
+  entries: Education[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section class="mt-16" aria-labelledby="education-heading">
+      <h2 id="education-heading" class="section-heading text-2xl font-medium">
+        Education
+      </h2>
+      <div class="mt-6 space-y-6">
+        {entries.map((entry) => (
+          <article>
+            <h3 class="text-lg font-medium">{entry.institution}</h3>
+            <p class="text-base-content/80">{formatCredential(entry)}</p>
+            <p class="text-sm text-base-content/60">
+              {joinFacts(formatSpan(entry.startDate, entry.endDate), formatScore(entry.score))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}

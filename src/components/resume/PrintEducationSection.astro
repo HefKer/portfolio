@@ -1,0 +1,36 @@
+---
+// The Education section on the print route. The document twin of
+// EducationSection.astro — see that file for why the two are separate.
+import type { Education } from "../../data/resume-schema";
+import {
+  formatCredential,
+  formatScore,
+  formatSpan,
+  joinFacts,
+} from "../../data/resume-format";
+
+interface Props {
+  entries: Education[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section>
+      <h2>Education</h2>
+      {entries.map((entry) => (
+        <article class="position">
+          <div class="position-head">
+            <h3>{entry.institution}</h3>
+            <p class="dates">{formatSpan(entry.startDate, entry.endDate)}</p>
+          </div>
+          <p class="org">
+            {joinFacts(formatCredential(entry), formatScore(entry.score))}
+          </p>
+        </article>
+      ))}
+    </section>
+  )
+}

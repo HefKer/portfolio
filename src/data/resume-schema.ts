@@ -43,6 +43,27 @@ const positionSchema = z.strictObject({
   highlights: z.array(z.string().min(1).max(300)).min(1),
 });
 
+/**
+ * A credential, not a position: it has no highlights, because what was done
+ * while enrolled belongs under a position or a project.
+ */
+const educationSchema = z.strictObject({
+  institution: z.string().min(1),
+  /** The field, e.g. `Computer Science`. */
+  area: z.string().min(1),
+  /** The credential, e.g. `Associate of Science`. */
+  studyType: z.string().min(1),
+  startDate: yearMonth,
+  /** `null` means in progress. */
+  endDate: yearMonth.nullable(),
+  /**
+   * GPA — JSON Resume's name for it. A string, not a number: `4.0` in YAML is
+   * the number 4, which renders as `4`. Optional; not every credential has a
+   * score worth stating.
+   */
+  score: z.string().min(1).optional(),
+});
+
 export const resumeSchema = z.strictObject({
   basics: basicsSchema,
   /**
@@ -50,12 +71,24 @@ export const resumeSchema = z.strictObject({
    * this is competing with the positions underneath it.
    */
   summary: z.string().min(1).max(400),
-  work: z.array(positionSchema).min(1),
+  /**
+   * Paid positions. Same shape as `leadership`; paid is the only difference.
+   *
+   * May be empty, and that is the point: the document is regenerated and
+   * committed on every push, so a `min(1)` here would force a placeholder row
+   * to be *published* rather than merely drafted. An absent section is honest;
+   * a fake employer at a permanent public URL is not.
+   */
+  work: z.array(positionSchema),
+  /** Unpaid positions. Same shape as `work`, and rendered by the same component. */
+  leadership: z.array(positionSchema).min(1),
+  education: z.array(educationSchema).min(1),
 });
 
 export type Resume = z.infer<typeof resumeSchema>;
 export type Position = z.infer<typeof positionSchema>;
 export type Basics = z.infer<typeof basicsSchema>;
+export type Education = z.infer<typeof educationSchema>;
 
 /**
  * Throws on malformed source. Deliberately no try/catch and no fallback: a

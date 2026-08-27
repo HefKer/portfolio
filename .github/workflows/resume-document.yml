@@ -15,6 +15,9 @@ on:
       - src/data/resume.yaml
       - src/data/resume*.ts
       - src/pages/resume/**
+      # Only the print twins. PositionSection.astro and EducationSection.astro
+      # render the page, which cannot change the document.
+      - src/components/resume/Print*.astro
       - src/styles/resume-print.css
       - scripts/generate-resume-document.mjs
       - .github/workflows/resume-document.yml

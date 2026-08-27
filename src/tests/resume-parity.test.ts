@@ -1,0 +1,133 @@
+// The page and the document must never say different things.
+//
+// They cannot share components — the print route deliberately loads no
+// Tailwind and no theme, so it has its own markup — which is exactly what
+// makes the promise easy to break. The guard is to render both routes for
+// real and check that every string the source says is present in both.
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { beforeAll, describe, expect, it } from "vitest";
+import { resume } from "../data/resume";
+import {
+  formatCredential,
+  formatScore,
+  formatSpan,
+} from "../data/resume-format";
+import Page from "../pages/resume.astro";
+import PrintRoute from "../pages/resume/print.astro";
+
+/** Rendered HTML as a reader sees it: no tags, no entities, one space between words. */
+const asText = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&#8217;|&rsquo;/g, "’")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
+let pageHtml: string;
+let printHtml: string;
+let page: string;
+let printRoute: string;
+
+beforeAll(async () => {
+  // The container has no `site` of its own — it is not among the keys its
+  // manifest builder accepts — so Astro.site is undefined here and Base.astro
+  // omits the tags that need an absolute URL. Nothing to configure.
+  const container = await AstroContainer.create();
+  pageHtml = await container.renderToString(Page);
+  page = asText(pageHtml);
+  printHtml = await container.renderToString(PrintRoute);
+  printRoute = asText(printHtml);
+});
+
+/** Collapsed the same way the rendered text is, so a wrapped YAML line matches. */
+const shared = (value: string) => value.replace(/\s+/g, " ").trim();
+
+const positions = [...resume.work, ...resume.leadership];
+
+describe("shared resume text", () => {
+  it("renders the summary on both surfaces", () => {
+    expect(page).toContain(shared(resume.summary));
+    expect(printRoute).toContain(shared(resume.summary));
+  });
+
+  it.each(positions.map((p) => [p.position, p]))(
+    "renders the %s position on both surfaces",
+    (_title, position) => {
+      for (const surface of [page, printRoute]) {
+        expect(surface).toContain(shared(position.name));
+        expect(surface).toContain(shared(position.position));
+        expect(surface).toContain(formatSpan(position.startDate, position.endDate));
+      }
+    },
+  );
+
+  it.each(positions.flatMap((p) => p.highlights))(
+    "renders the highlight %s on both surfaces",
+    (highlight) => {
+      expect(page).toContain(shared(highlight));
+      expect(printRoute).toContain(shared(highlight));
+    },
+  );
+
+  it.each(resume.education.map((e) => [e.institution, e]))(
+    "renders the %s education entry on both surfaces",
+    (_institution, entry) => {
+      for (const surface of [page, printRoute]) {
+        expect(surface).toContain(shared(entry.institution));
+        expect(surface).toContain(formatCredential(entry));
+        expect(surface).toContain(formatSpan(entry.startDate, entry.endDate));
+        if (entry.score) expect(surface).toContain(formatScore(entry.score)!);
+      }
+    },
+  );
+
+  it.each([
+    ["Experience", resume.work],
+    ["Leadership", resume.leadership],
+    ["Education", resume.education],
+  ])("heads the %s section identically on both surfaces", (heading, entries) => {
+    // A section with no entries renders on neither surface — that is how an
+    // unwritten `work` stays out of the published document.
+    const expected = entries.length > 0;
+    expect(page.includes(heading as string)).toBe(expected);
+    expect(printRoute.includes(heading as string)).toBe(expected);
+  });
+});
+
+describe("the resume page", () => {
+  it("collapses every position through <details>", () => {
+    const opened = pageHtml.match(/<details[^>]*>/g) ?? [];
+    expect(opened).toHaveLength(resume.work.length + resume.leadership.length);
+  });
+
+  it("opens every position by default", () => {
+    // A closed position fails silently: a recruiter skims, sees no substance,
+    // and leaves without you ever finding out. Collapse is for a reader who is
+    // already oriented and wants to compare roles.
+    for (const tag of pageHtml.match(/<details[^>]*>/g) ?? []) {
+      expect(tag).toMatch(/\sopen\b/);
+    }
+  });
+
+  it("needs no JavaScript to collapse a position", () => {
+    // `<details>` is the whole mechanism. A script tag here would mean someone
+    // reached for JS to do what the element already does.
+    expect(pageHtml).not.toMatch(/<script/i);
+  });
+});
+
+describe("the print route", () => {
+  it("expands every position — a document is read as paper", () => {
+    expect(printHtml).not.toContain("<details");
+  });
+
+  it("renders one article per entry, all of them", () => {
+    const articles = printHtml.match(/<article/g) ?? [];
+    expect(articles).toHaveLength(
+      resume.work.length + resume.leadership.length + resume.education.length,
+    );
+  });
+});

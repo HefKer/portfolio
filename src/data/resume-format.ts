@@ -23,6 +23,29 @@ export function formatLocation(location: { city: string; region: string }): stri
   return `${location.city}, ${location.region}`;
 }
 
+/** `Associate of Science, Computer Science` — the credential, then the field. */
+export function formatCredential(education: { studyType: string; area: string }): string {
+  return `${education.studyType}, ${education.area}`;
+}
+
+/**
+ * `GPA 4.0`, or nothing at all. The label lives here rather than in the markup
+ * so the page and the document cannot disagree about how a score is worded.
+ */
+export function formatScore(score: string | undefined): string | undefined {
+  return score === undefined ? undefined : `GPA ${score}`;
+}
+
+/**
+ * Joins facts with the separator both surfaces use, dropping the ones that
+ * aren't there: `["Aug 2024 – Present", undefined]` -> `Aug 2024 – Present`.
+ * The separator lives here so the page and the document cannot punctuate the
+ * same line differently.
+ */
+export function joinFacts(...facts: (string | undefined)[]): string {
+  return facts.filter((fact) => fact !== undefined).join(" · ");
+}
+
 /**
  * `https://github.com/HefKer` -> `github.com/HefKer`. The document prints URLs
  * as text, where a scheme and a `www.` are noise a reader has to skip.

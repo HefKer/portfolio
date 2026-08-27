@@ -39,6 +39,13 @@ _Avoid_: job, role, experience, gig
 A single bullet under a position, describing something done while holding it.
 _Avoid_: bullet, achievement, accomplishment, responsibility
 
+**Credential**:
+An entry in `education` — what an institution certifies, over a span: the
+institution, the credential itself (`studyType`), the field (`area`), and
+optionally a score. Not a position: it has no highlights, because what was done
+while enrolled belongs under a position or a project.
+_Avoid_: degree, education entry, school, qualification
+
 **Award**:
 A point-in-time recognition received — a scholarship, a hackathon win. Has a
 date, never a span.

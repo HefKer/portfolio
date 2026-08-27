@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatCredential,
   formatLocation,
   formatMonth,
   formatProfileUrl,
+  formatScore,
   formatSpan,
+  joinFacts,
 } from "./resume-format";
 
 describe("formatMonth", () => {
@@ -46,5 +49,33 @@ describe("formatProfileUrl", () => {
 
   it("leaves a bare host alone", () => {
     expect(formatProfileUrl("https://hefker.dev")).toBe("hefker.dev");
+  });
+});
+
+describe("formatCredential", () => {
+  it("renders the credential, then the field", () => {
+    expect(
+      formatCredential({ studyType: "Associate of Science", area: "Computer Science" }),
+    ).toBe("Associate of Science, Computer Science");
+  });
+});
+
+describe("formatScore", () => {
+  it("labels a score so the two surfaces cannot word it differently", () => {
+    expect(formatScore("4.0")).toBe("GPA 4.0");
+  });
+
+  it("renders nothing when there is no score", () => {
+    expect(formatScore(undefined)).toBeUndefined();
+  });
+});
+
+describe("joinFacts", () => {
+  it("separates facts the one way both surfaces separate them", () => {
+    expect(joinFacts("Aug 2024 – Present", "GPA 4.0")).toBe("Aug 2024 – Present · GPA 4.0");
+  });
+
+  it("drops a fact that isn't there rather than leaving a dangling separator", () => {
+    expect(joinFacts("Aug 2024 – Present", undefined)).toBe("Aug 2024 – Present");
   });
 });

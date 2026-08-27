@@ -15,14 +15,30 @@ basics:
 summary: >-
   A short summary.
 work:
+  - name: An employer
+    position: An occupation
+    startDate: 2023-01
+    endDate: 2024-06
+    highlights:
+      - Did a paid thing.
+leadership:
   - name: Houston City College
     position: Vice President
     startDate: 2025-05
     endDate: null
     highlights:
       - Did a thing.
+education:
+  - institution: Houston City College
+    area: Computer Science
+    studyType: Associate of Science
+    startDate: 2024-08
+    endDate: null
+    score: "4.0"
 `;
 
+// Section regexes are line-anchored on purpose: `network:` contains "work:",
+// so an unanchored /work:/ rewrites the profiles block instead.
 const withExtraBasicsKey = (yaml: string, key: string, value: string) =>
   yaml.replace(`  email: nelson@hefker.dev`, `  email: nelson@hefker.dev\n  ${key}: ${value}`);
 
@@ -32,10 +48,47 @@ describe("parseResume", () => {
     expect(resume.basics.name).toBe("Nelson Aviles");
     expect(resume.basics.location).toEqual({ city: "Houston", region: "TX" });
     expect(resume.work).toHaveLength(1);
+    expect(resume.leadership).toHaveLength(1);
+    expect(resume.education).toHaveLength(1);
+  });
+
+  it("reads leadership as the same shape as work", () => {
+    // Paid or unpaid is the only difference; both render through one component,
+    // so a field that exists on one and not the other would break that.
+    const resume = parseResume(valid);
+    expect(Object.keys(resume.leadership[0]).sort()).toEqual(
+      Object.keys(resume.work[0]).sort(),
+    );
+  });
+
+  it("reads a null education endDate as in progress", () => {
+    expect(parseResume(valid).education[0].endDate).toBeNull();
+  });
+
+  it("keeps score optional — not every credential has one worth stating", () => {
+    const resume = parseResume(valid.replace('    score: "4.0"\n', ""));
+    expect(resume.education[0].score).toBeUndefined();
+  });
+
+  it("rejects an unknown key on an education entry", () => {
+    expect(() =>
+      parseResume(valid.replace("    area: Computer Science", "    area: Computer Science\n    courses: []")),
+    ).toThrow();
+  });
+
+  it("requires at least one leadership position", () => {
+    expect(() =>
+      parseResume(valid.replace(/^leadership:[\s\S]*?(?=^education:)/m, "leadership: []\n")),
+    ).toThrow();
+  });
+
+  it("requires at least one education entry", () => {
+    expect(() => parseResume(valid.replace(/^education:[\s\S]*$/m, "education: []\n"))).toThrow();
   });
 
   it("reads endDate: null as a current position", () => {
-    expect(parseResume(valid).work[0].endDate).toBeNull();
+    expect(parseResume(valid).leadership[0].endDate).toBeNull();
+    expect(parseResume(valid).work[0].endDate).toBe("2024-06");
   });
 
   it.each(["phone", "streetAddress", "postalCode"])(
@@ -69,8 +122,11 @@ describe("parseResume", () => {
     expect(() => parseResume("basics: [unclosed")).toThrow();
   });
 
-  it("requires at least one position", () => {
-    expect(() => parseResume(valid.replace(/work:[\s\S]*$/, "work: []\n"))).toThrow();
+  it("accepts an empty work section rather than forcing a placeholder", () => {
+    // The document is regenerated and committed on every push, so a required
+    // paid position would be a fake employer published at a permanent URL.
+    const resume = parseResume(valid.replace(/^work:[\s\S]*?(?=^leadership:)/m, "work: []\n"));
+    expect(resume.work).toEqual([]);
   });
 });
 

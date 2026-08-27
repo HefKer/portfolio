@@ -1,9 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import EducationSection from "../components/resume/EducationSection.astro";
+import PositionSection from "../components/resume/PositionSection.astro";
 import { resume } from "../data/resume";
-import { formatLocation, formatSpan } from "../data/resume-format";
+import { formatLocation } from "../data/resume-format";
 
-const { basics, summary, work } = resume;
+const { basics, summary, work, leadership, education } = resume;
 const location = formatLocation(basics.location);
 ---
 
@@ -53,27 +55,7 @@ const location = formatLocation(basics.location);
     </ul>
   </section>
 
-  <section class="mt-16" aria-labelledby="experience-heading">
-    <h2 id="experience-heading" class="section-heading text-2xl font-medium">
-      Experience
-    </h2>
-    <div class="mt-6 space-y-8">
-      {
-        work.map((position) => (
-          <article>
-            <h3 class="text-lg font-medium">{position.position}</h3>
-            <p class="text-base-content/80">{position.name}</p>
-            <p class="text-sm text-base-content/60">
-              {formatSpan(position.startDate, position.endDate)}
-            </p>
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-base-content/85">
-              {position.highlights.map((highlight) => (
-                <li>{highlight}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+  <PositionSection heading="Experience" positions={work} />
+  <PositionSection heading="Leadership" positions={leadership} />
+  <EducationSection entries={education} />
 </Base>

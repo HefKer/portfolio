@@ -1,0 +1,92 @@
+---
+// One resume section of positions, on the resume page.
+//
+// `work` and `leadership` are the same shape — a titled role held over a span,
+// with highlights — so both render through this. Paid or unpaid is the only
+// difference, and it is carried by the heading, not by the markup.
+//
+// The print route has its own component: it deliberately does not load
+// global.css, so it cannot share Tailwind classes with this one. What the two
+// must share is the *text*, and they do — both read it from src/data/resume.ts
+// through the same formatters. See src/tests/resume-parity.test.ts.
+import type { Position } from "../../data/resume-schema";
+import { formatSpan } from "../../data/resume-format";
+
+interface Props {
+  heading: string;
+  positions: Position[];
+}
+
+const { heading, positions } = Astro.props;
+
+// Derived, not passed: the two always moved together, and a caller free to
+// pass a mismatched pair is a caller free to break the heading's label.
+const id = `${heading.toLowerCase()}-heading`;
+---
+
+{
+  // A section with nothing in it is not an empty section, it is no section.
+  // `work` is legitimately empty until the paid roles are written.
+  positions.length > 0 && (
+<section class="mt-16" aria-labelledby={id}>
+  <h2 id={id} class="section-heading text-2xl font-medium">{heading}</h2>
+  <div class="mt-6 space-y-6">
+    {
+      positions.map((position) => (
+        // Open by default, and that is not a default worth flipping. A
+        // recruiter skims; a closed position shows no substance and they
+        // leave without you ever finding out. Collapse is for a reader
+        // already oriented who wants to compare roles. `<details>` gives
+        // that for zero JavaScript.
+        <details open class="group">
+          <summary class="cursor-pointer list-none marker:content-none">
+            <div class="flex items-baseline gap-3">
+              <div class="min-w-0">
+                <h3 class="text-lg font-medium">{position.position}</h3>
+                <p class="text-base-content/80">{position.name}</p>
+                <p class="text-sm text-base-content/60">
+                  {formatSpan(position.startDate, position.endDate)}
+                </p>
+              </div>
+              <svg
+                class="mt-1.5 ml-auto flex-none text-base-content/50 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </summary>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-base-content/85">
+            {position.highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </div>
+</section>
+  )
+}
+
+<style>
+  /* Safari puts a disclosure triangle on `summary` through a pseudo-element
+     that `list-style: none` does not reach. */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    summary svg {
+      transition: none;
+    }
+  }
+</style>

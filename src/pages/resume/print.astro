@@ -8,14 +8,12 @@
 // renders white-on-black because the build machine preferred dark is a real
 // failure mode. Its only stylesheet is src/styles/resume-print.css.
 import "../../styles/resume-print.css";
+import PrintEducationSection from "../../components/resume/PrintEducationSection.astro";
+import PrintPositionSection from "../../components/resume/PrintPositionSection.astro";
 import { resume } from "../../data/resume";
-import {
-  formatLocation,
-  formatProfileUrl,
-  formatSpan,
-} from "../../data/resume-format";
+import { formatLocation, formatProfileUrl } from "../../data/resume-format";
 
-const { basics, summary, work } = resume;
+const { basics, summary, work, leadership, education } = resume;
 const location = formatLocation(basics.location);
 const contact = [
   location,
@@ -42,24 +40,8 @@ const contact = [
       <p class="summary">{summary}</p>
     </header>
 
-    <section>
-      <h2>Experience</h2>
-      {
-        work.map((position) => (
-          <article class="position">
-            <div class="position-head">
-              <h3>{position.position}</h3>
-              <p class="dates">{formatSpan(position.startDate, position.endDate)}</p>
-            </div>
-            <p class="org">{position.name}</p>
-            <ul class="highlights">
-              {position.highlights.map((highlight) => (
-                <li>{highlight}</li>
-              ))}
-            </ul>
-          </article>
-        ))
-      }
-    </section>
+    <PrintPositionSection heading="Experience" positions={work} />
+    <PrintPositionSection heading="Leadership" positions={leadership} />
+    <PrintEducationSection entries={education} />
   </body>
 </html>

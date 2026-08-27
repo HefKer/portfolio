@@ -7,6 +7,11 @@
 # postalCode, which must never appear here.
 #
 # Dates are quoted YYYY-MM strings. endDate: null means current.
+#
+# `work` and `leadership` are the same shape. Paid or unpaid is the only
+# difference, and both render through one component. Things done *while
+# holding* a position — a workshop taught, an event run — are highlights under
+# it, not entries of their own.
 
 basics:
   name: Nelson Aviles
@@ -28,14 +33,45 @@ summary: >-
   full-stack junior developer roles. Builds backend services, Linux tooling,
   and small utilities with Python, Nix, and Astro.
 
-# Walking skeleton: one position, enough to prove the whole path. The full
-# content migration is ticket 03.
-work:
+# Paid positions. Empty until you paste the real ones — deliberately, not as
+# an oversight. The document is regenerated and committed on every push, so
+# anything written here is *published* at hefker.dev/resume.pdf, not drafted.
+# An absent Experience section is honest; a placeholder employer is not.
+#
+# TODO(you): the site says you interpreted before moving into software. Add the
+# employer, the exact title, the month span, and the highlights, and the
+# Experience section appears on both surfaces on its own.
+work: []
+
+leadership:
   - name: Computer Science Association, Houston City College
     position: Vice President
-    startDate: "2025-05" # TODO(03): confirm the month before publishing
+    startDate: "2025-05" # TODO(you): confirm the month
     endDate: null
     highlights:
       - Improving the organization's internal systems so that its processes
         outlast any single officer's term.
       - Runs workshops for members on Linux tooling and version control.
+
+  - name: "HackHCC: Coderunners"
+    position: Director of Logistics
+    startDate: "2025-05" # TODO(you): confirm the span
+    endDate: null
+    highlights:
+      # TODO(you): replace with the specifics — venue, sponsors, day-of run of
+      # show, headcount. This one states only what the landing page already
+      # says, which is true but thin.
+      - >-
+        Directs logistics for HackHCC: Coderunners, Houston City College's
+        student hackathon.
+
+# TODO(you): the landing page says "CS student at Houston City College" and
+# nothing more, so the credential, the field, and the start month below are all
+# assumptions. Confirm every one of them before this ships.
+education:
+  - institution: Houston City College
+    area: Computer Science
+    studyType: Associate of Science
+    startDate: "2024-08"
+    endDate: null # in progress
+    score: "4.0"

@@ -17,7 +17,11 @@ const {
 
 // Astro.site comes from `site` in astro.config.mjs (a URL object).
 // new URL(path, base) resolves cleanly — no double-slash from manual interpolation.
-const canonical = new URL(path, Astro.site).href;
+//
+// Undefined only away from a real build — the container API has no `site` — so the tags
+// that need an absolute URL are omitted rather than the render throwing. Astro
+// itself warns when `site` is missing, so this cannot hide a config mistake.
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 ---
 
 <!doctype html>
@@ -27,7 +31,7 @@ const canonical = new URL(path, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -35,7 +39,7 @@ const canonical = new URL(path, Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content="hefker.dev" />
 
     <meta name="twitter:card" content="summary" />
