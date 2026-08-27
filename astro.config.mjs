@@ -10,7 +10,15 @@ export default defineConfig({
   site: 'https://hefker.dev',
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+
+    // The path to the private contact facts, baked in at compile time. Null
+    // here means every ordinary build — `pnpm build`, `pnpm dev`, Cloudflare's
+    // — renders the public contact line, and no environment variable can make
+    // it do otherwise. Only scripts/generate-resume-document.mjs --private
+    // overrides this, which is what keeps a phone number structurally
+    // unpublishable. See src/data/resume-private-contact.ts.
+    define: { __RESUME_PRIVATE_CONTACT__: 'null' }
   },
 
   integrations: [

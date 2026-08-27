@@ -1,5 +1,9 @@
 # build output
 dist/
+# the local-only full-contact resume variant, and the dist/ it renders from.
+# The contact facts themselves live outside the repository entirely — see
+# src/data/resume-private-contact.ts.
+.private/
 # generated types
 .astro/
 

@@ -18,6 +18,18 @@ The one-page PDF generated from the same source, meant to be attached to an
 application.
 _Avoid_: resume PDF, printable resume, export
 
+**Full-contact variant**:
+A second resume document, generated on demand and never published, differing
+from the public one only in the contact line: it carries the phone number and
+street address the public document deliberately omits. Not a third surface —
+same route, same template, same one-page budget.
+_Avoid_: private resume, personal PDF, real resume
+
+**Private contact facts**:
+The contact details the full-contact variant adds. They live in a file outside
+this repository, so no git operation can commit them.
+_Avoid_: secrets, private data, PII
+
 **Print route**:
 The unlinked, unindexed page whose sole purpose is to be captured as the resume
 document.

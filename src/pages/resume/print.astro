@@ -14,18 +14,20 @@ import PrintPositionSection from "../../components/resume/PrintPositionSection.a
 import PrintProjectSection from "../../components/resume/PrintProjectSection.astro";
 import PrintSkillSection from "../../components/resume/PrintSkillSection.astro";
 import { resume } from "../../data/resume";
-import { formatLocation, formatProfileUrl } from "../../data/resume-format";
+import { formatContactFacts, loadPrivateContact } from "../../data/resume-private-contact";
 
 // `languages` is deliberately not destructured: spoken languages are a page-only
 // section. The omission is a whole section and it is visible here, which is what
 // keeps the two surfaces from drifting apart per-entry.
 const { basics, summary, work, leadership, education, skills, projects, awards } = resume;
-const location = formatLocation(basics.location);
-const contact = [
-  location,
-  basics.email,
-  ...basics.profiles.map((profile) => formatProfileUrl(profile.url)),
-];
+
+// __RESUME_PRIVATE_CONTACT__ is a compile-time constant, null in every build
+// but a `--private` render of the local-only full-contact variant. It is not an
+// environment variable on purpose: this route would inherit one from whatever
+// shell ran `pnpm build`, and the published document would grow a phone number.
+// The contact line is the only difference between the two documents — same
+// template, same content, same one-page budget.
+const contact = formatContactFacts(basics, loadPrivateContact(__RESUME_PRIVATE_CONTACT__));
 ---
 
 <!doctype html>

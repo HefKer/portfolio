@@ -23,3 +23,32 @@ forever, which is the exact maintenance tax this feature exists to escape).
 - The print route stays published (unlinked, `noindex`, excluded from the
   sitemap) rather than being deleted from `dist/`, so the PDF can be debugged
   in a browser with devtools instead of through headless output.
+
+## The local-only full-contact variant
+
+`pnpm resume:document:private` renders the same route through the same
+template into `.private/resume-full-contact.pdf`, adding the phone number and
+street address the public document deliberately omits — something to attach to
+an email, held to the same one-page assertion.
+
+The failure mode is publishing a phone number, so it is made structurally
+impossible rather than policy-prevented:
+
+- The private facts live in a file **outside the repository**
+  (`~/.config/hefker.dev/resume-private-contact.yaml` by default,
+  `RESUME_PRIVATE_CONTACT` to override), read by absolute path at generate
+  time. Not a gitignored file inside it: a `.gitignore` line is defeated by one
+  `git add -f`, one careless edit, or one fresh clone that recreates the file
+  in the wrong place. The generator refuses a path that resolves inside the
+  repository.
+- The path reaches the shared print route as `__RESUME_PRIVATE_CONTACT__`, a
+  compile-time constant defined as `null` in `astro.config.mjs` and overridden
+  only by a `--private` render. Deliberately not an environment variable: the
+  route would inherit an exported `RESUME_PRIVATE_CONTACT` from whatever shell
+  ran `pnpm build`, and CI would commit and publish the result. So the
+  Cloudflare Pages build has no code path that opens a file at all — the
+  branch that would is compiled out.
+- Output goes to the gitignored `.private/`, including its own `dist/`, so a
+  private render cannot leave contact details in the tree a deploy uploads.
+- No workflow can produce it, and a test asserts that every workflow stays that
+  way.
