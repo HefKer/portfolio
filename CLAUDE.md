@@ -8,7 +8,8 @@ Personal portfolio at **hefker.dev** (Astro + Tailwind static site, Cloudflare P
 - Tailwind v4 is wired via **`@tailwindcss/vite`**, NOT `@astrojs/tailwind`. Activated by `@import "tailwindcss";` in `src/styles/global.css`. Edit that file for global styles; don't add `tailwind.config.js` unless customizing `@theme`.
 - Zero JS by default. Add a framework island only when interactivity genuinely demands it (`pnpm astro add <framework>`).
 - `/notes` will use Content Collections (`src/content/`) — don't roll a custom Markdown loader.
-- The resume document is rendered by Playwright (`pnpm resume:document`) and committed as `public/resume.pdf`; `pnpm build` must never invoke it, so a broken document build can't take the site down. See `docs/adr/0001-resume-pdf-pipeline.md`. On NixOS, Playwright's bundled Chromium won't run: set `RESUME_DOCUMENT_BROWSER` to a Chromium-family executable (e.g. `brave`).
+- The resume document is rendered by Playwright (`pnpm resume:document`) and committed as `public/resume.pdf`; `pnpm build` must never invoke it, so a broken document build can't take the site down. See `docs/adr/0001-resume-pdf-pipeline.md`. On NixOS, Playwright's bundled Chromium won't run: set `RESUME_DOCUMENT_BROWSER` to an absolute path to a Chromium-family executable (`RESUME_DOCUMENT_BROWSER=(command -v brave)` — a bare name is not resolved against `PATH`).
+- Regeneration in CI is `.github/workflows/resume-document.yml`, which commits the PDF back to the pushed branch. Its path filters are the list of document inputs; adding a new input means adding it there and to `scripts/resume-document-pipeline.test.ts`.
 - No CMS/database/backend. If a feature seems to need server logic, reconsider before reaching for Workers.
 
 ## Agent skills

@@ -1,0 +1,65 @@
+# Regenerates public/resume.pdf and commits it when a document input changes.
+#
+# This is the only thing that renders the resume document. The Cloudflare Pages
+# build serves the committed PDF as a static file and never invokes Playwright,
+# so a broken document build cannot take the site down.
+# See docs/adr/0001-resume-pdf-pipeline.md.
+name: Resume document
+
+on:
+  push:
+    paths:
+      # Every input that changes what the rendered document looks like.
+      # Deliberately narrow: a push that cannot change the document should not
+      # spend a Chromium download proving it.
+      - src/data/resume.yaml
+      - src/data/resume*.ts
+      - src/pages/resume/**
+      - src/styles/resume-print.css
+      - scripts/generate-resume-document.mjs
+      - .github/workflows/resume-document.yml
+  workflow_dispatch:
+
+# Two pushes in flight would race to commit the same file.
+concurrency:
+  group: resume-document-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      # To commit the regenerated document back to the pushed branch.
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Playwright's bundled Chromium, plus the system libraries it needs. The
+      # generator's RESUME_DOCUMENT_BROWSER override is for distros where that
+      # binary won't run; on ubuntu-latest it does.
+      - run: pnpm exec playwright install --with-deps chromium
+
+      # Exits non-zero if the document is not exactly one page. That failure is
+      # the point of this workflow: it turns silent resume bloat into a red X.
+      - run: pnpm resume:document
+
+      - name: Commit the regenerated document
+        run: |
+          if git diff --quiet -- public/resume.pdf; then
+            echo "Document unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/resume.pdf
+          git commit -m "chore: regenerate resume document"
+          git push origin HEAD:refs/heads/${{ github.ref_name }}
