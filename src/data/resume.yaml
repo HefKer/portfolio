@@ -1,0 +1,41 @@
+# Single source of truth for both the resume page (/resume) and the resume
+# document (/resume.pdf). YAML so a retired highlight can be parked in a comment
+# instead of deleted.
+#
+# Validated by src/data/resume-schema.ts. Anything not in that schema is an
+# error, not a silently ignored key — that includes phone, streetAddress, and
+# postalCode, which must never appear here.
+#
+# Dates are quoted YYYY-MM strings. endDate: null means current.
+
+basics:
+  name: Nelson Aviles
+  label: Backend & full-stack developer
+  location:
+    city: Houston
+    region: TX
+  email: nelson@hefker.dev
+  profiles:
+    - network: GitHub
+      url: https://github.com/HefKer
+    - network: LinkedIn
+      url: https://www.linkedin.com/in/nelson-j-aviles/
+    - network: Website
+      url: https://hefker.dev
+
+summary: >-
+  Computer Science student at Houston City College aiming at backend and
+  full-stack junior developer roles. Builds backend services, Linux tooling,
+  and small utilities with Python, Nix, and Astro.
+
+# Walking skeleton: one position, enough to prove the whole path. The full
+# content migration is ticket 03.
+work:
+  - name: Computer Science Association, Houston City College
+    position: Vice President
+    startDate: "2025-05" # TODO(03): confirm the month before publishing
+    endDate: null
+    highlights:
+      - Improving the organization's internal systems so that its processes
+        outlast any single officer's term.
+      - Runs workshops for members on Linux tooling and version control.

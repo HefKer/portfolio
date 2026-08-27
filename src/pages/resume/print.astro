@@ -1,0 +1,65 @@
+---
+// The print route: the sole input to the resume document. It is published but
+// unlinked, noindex, and excluded from the sitemap, so the document can be
+// debugged in a browser instead of through headless output.
+//
+// It deliberately does NOT use Base.astro and does NOT import global.css. The
+// site theme brings daisyUI, oklch, and a prefers-dark variant; a resume that
+// renders white-on-black because the build machine preferred dark is a real
+// failure mode. Its only stylesheet is src/styles/resume-print.css.
+import "../../styles/resume-print.css";
+import { resume } from "../../data/resume";
+import {
+  formatLocation,
+  formatProfileUrl,
+  formatSpan,
+} from "../../data/resume-format";
+
+const { basics, summary, work } = resume;
+const location = formatLocation(basics.location);
+const contact = [
+  location,
+  basics.email,
+  ...basics.profiles.map((profile) => formatProfileUrl(profile.url)),
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{basics.name} — Resume</title>
+  </head>
+  <body>
+    <header>
+      <h1>{basics.name}</h1>
+      <p class="label">{basics.label}</p>
+      <p class="contact">
+        {contact.map((fact) => <span>{fact}</span>)}
+      </p>
+      <p class="summary">{summary}</p>
+    </header>
+
+    <section>
+      <h2>Experience</h2>
+      {
+        work.map((position) => (
+          <article class="position">
+            <div class="position-head">
+              <h3>{position.position}</h3>
+              <p class="dates">{formatSpan(position.startDate, position.endDate)}</p>
+            </div>
+            <p class="org">{position.name}</p>
+            <ul class="highlights">
+              {position.highlights.map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </section>
+  </body>
+</html>

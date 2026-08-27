@@ -1,31 +1,79 @@
 ---
 import Base from "../layouts/Base.astro";
+import { resume } from "../data/resume";
+import { formatLocation, formatSpan } from "../data/resume-format";
 
-// TODO Phase 3: replace stub with full resume rendering + downloadable PDF.
+const { basics, summary, work } = resume;
+const location = formatLocation(basics.location);
 ---
 
 <Base
   title="Resume — Nelson Aviles"
-  description="Resume of Nelson Aviles — coming soon."
+  description={summary}
   path="/resume"
 >
-  <section>
-    <h1 class="text-4xl sm:text-5xl font-medium tracking-tight">Resume</h1>
-    <p class="mt-6 text-base-content/85">
-      A full version of this page is coming soon. In the meantime, the best
-      summary lives on the <a href="/" class="link link-hover">landing page</a> and
-      on <a
-        href="https://www.linkedin.com/in/nelson-j-aviles/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="link link-hover">LinkedIn</a
-      >.
+  <section aria-labelledby="resume-heading">
+    <h1 id="resume-heading" class="text-4xl sm:text-5xl font-medium tracking-tight">
+      {basics.name}
+    </h1>
+    <p class="mt-3 text-lg text-base-content/80">{basics.label}</p>
+    <p class="mt-1 text-sm text-base-content/70">
+      {location} ·{" "}
+      <a href={`mailto:${basics.email}`} class="link link-hover">{basics.email}</a>
     </p>
-    <p class="mt-4 text-base-content/85">
-      Need it now? Email <a
-        href="mailto:nelson@hefker.dev"
-        class="link link-hover">nelson@hefker.dev</a
-      > and I'll send the PDF directly.
+
+    <!-- Near the top on purpose: a recruiter who wants the file wants it now. -->
+    <p class="mt-6">
+      <a
+        href="/resume.pdf"
+        download="nelson-aviles-resume.pdf"
+        class="btn btn-primary"
+      >
+        Download PDF
+      </a>
     </p>
+
+    <p class="mt-8 text-base-content/85">{summary}</p>
+
+    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      {
+        basics.profiles.map((profile) => (
+          <li>
+            <a
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link link-hover"
+            >
+              {profile.network}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="mt-16" aria-labelledby="experience-heading">
+    <h2 id="experience-heading" class="section-heading text-2xl font-medium">
+      Experience
+    </h2>
+    <div class="mt-6 space-y-8">
+      {
+        work.map((position) => (
+          <article>
+            <h3 class="text-lg font-medium">{position.position}</h3>
+            <p class="text-base-content/80">{position.name}</p>
+            <p class="text-sm text-base-content/60">
+              {formatSpan(position.startDate, position.endDate)}
+            </p>
+            <ul class="mt-3 list-disc space-y-2 pl-5 text-base-content/85">
+              {position.highlights.map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
   </section>
 </Base>

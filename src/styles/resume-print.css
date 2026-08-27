@@ -1,0 +1,150 @@
+/* The resume print stylesheet.
+ *
+ * Deliberately standalone: no Tailwind, no daisyUI, no theme variables, no
+ * prefers-color-scheme. The site theme has a dark variant, and a resume that
+ * renders white-on-black because the build machine preferred dark is a real
+ * failure mode. Colors here are plain sRGB hex — black ink on white paper.
+ */
+
+@import "@fontsource-variable/inter";
+
+@page {
+  size: letter;
+  margin: 0.55in 0.6in;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Colors are plain sRGB hex: no oklch, no theme variables, no
+     prefers-color-scheme. The document is black ink on white paper. */
+  background: #ffffff;
+  color: #16181d;
+  font-family: "Inter Variable", Helvetica, Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.4;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  /* Only applies in a browser; the PDF gets its width from @page. */
+  max-width: 7.3in;
+  padding: 0.55in 0.6in;
+  margin-inline: auto;
+}
+
+@media print {
+  body {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 19pt;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 9pt;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #3c4250;
+  border-bottom: 0.5pt solid #b9bfcb;
+  padding-bottom: 2pt;
+  margin-bottom: 8pt;
+}
+
+h3 {
+  font-size: 11pt;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.label {
+  margin-top: 2pt;
+  font-size: 11pt;
+  color: #3c4250;
+}
+
+.contact {
+  margin-top: 4pt;
+  font-size: 9pt;
+  color: #4a5162;
+}
+
+.contact span + span::before {
+  content: " · ";
+}
+
+.summary {
+  margin-top: 10pt;
+}
+
+section {
+  margin-top: 16pt;
+}
+
+/* Keep a heading with the entry under it. Deliberately not `break-inside:
+   avoid` on the section: that forbids breaking anywhere inside it, which
+   pushes a section taller than the remaining space onto a second page. */
+h2 {
+  break-after: avoid;
+}
+
+.position + .position {
+  margin-top: 10pt;
+}
+
+.position {
+  break-inside: avoid;
+}
+
+.position-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12pt;
+}
+
+.org {
+  color: #3c4250;
+}
+
+.dates {
+  flex: none;
+  font-size: 9.5pt;
+  color: #4a5162;
+  white-space: nowrap;
+}
+
+ul.highlights {
+  margin: 4pt 0 0;
+  padding-left: 14pt;
+}
+
+ul.highlights li {
+  margin-top: 2pt;
+}
