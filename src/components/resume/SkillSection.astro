@@ -1,0 +1,36 @@
+---
+// The Skills section on the resume page.
+//
+// Categories, not a flat cloud of keywords: the categories are what let the
+// document group these into three dense lines. They earn their place here too —
+// a reader looking for "does he write Python" finds it under a heading.
+//
+// No proficiency level is rendered, because none is modelled. See the schema.
+import type { SkillCategory } from "../../data/resume-schema";
+import { formatKeywords } from "../../data/resume-format";
+
+interface Props {
+  categories: SkillCategory[];
+}
+
+const { categories } = Astro.props;
+---
+
+{
+  categories.length > 0 && (
+    <section class="mt-16" aria-labelledby="skills-heading">
+      <h2 id="skills-heading" class="section-heading text-2xl font-medium">
+        Skills
+      </h2>
+      {/* A description list, not a table: each category *describes* its keywords. */}
+      <dl class="mt-6 space-y-3">
+        {categories.map((category) => (
+          <div class="sm:flex sm:gap-4">
+            <dt class="font-medium sm:w-32 sm:flex-none">{category.name}</dt>
+            <dd class="text-base-content/85">{formatKeywords(category.keywords)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}

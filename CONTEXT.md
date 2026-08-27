@@ -56,6 +56,17 @@ An artifact built. Distinct from the position under which it may have been
 built.
 _Avoid_: work, build, portfolio piece
 
+**Skill category**:
+A named group of keywords in `skills` — `Programming`, `Tools`. The category is
+what lets the document group skills into dense lines instead of one per row.
+Deliberately carries no proficiency level: not rendered, not modelled.
+_Avoid_: skill group, tech stack, competency, proficiency
+
+**Spoken language**:
+An entry in `languages` — a language and how fluently it is spoken. The one
+section the resume page carries and the resume document omits.
+_Avoid_: language (unqualified — that is a programming language in `skills`)
+
 **Basics**:
 Identity and contact facts — name, tagline, location, email, social profiles.
 The one part of the resume shared with the landing page.

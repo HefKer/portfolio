@@ -1,0 +1,29 @@
+---
+// The Skills section on the print route. The document twin of
+// SkillSection.astro — see that file for why the two are separate.
+//
+// One paragraph per category, deliberately not a list: three run-on lines is
+// the whole reason skills are categorised, and bullets would spend six.
+import type { SkillCategory } from "../../data/resume-schema";
+import { formatKeywords } from "../../data/resume-format";
+
+interface Props {
+  categories: SkillCategory[];
+}
+
+const { categories } = Astro.props;
+---
+
+{
+  categories.length > 0 && (
+    <section>
+      <h2>Skills</h2>
+      {categories.map((category) => (
+        <p class="skill">
+          <span class="skill-name">{category.name}:</span>{" "}
+          {formatKeywords(category.keywords)}
+        </p>
+      ))}
+    </section>
+  )
+}

@@ -1,0 +1,35 @@
+---
+// The Projects section on the print route. The document twin of
+// ProjectSection.astro — see that file for why the two are separate.
+//
+// The name, the description, and the URL run together as one flowing block
+// rather than sitting on three lines the way a position's head does. A project
+// is a sentence; a position is an entry. Spending a position's worth of page on
+// each project is what pushed the document to two pages.
+//
+// The URL is printed as text rather than linked: the document is read as paper
+// at least as often as on a screen, and a link nobody can click is a dead end.
+import type { Project } from "../../data/resume-schema";
+import { formatProfileUrl } from "../../data/resume-format";
+
+interface Props {
+  entries: Project[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section>
+      <h2>Projects</h2>
+      {entries.map((entry) => (
+        <p class="project">
+          <span class="project-name">{entry.name}</span>
+          <span class="project-description">{entry.description}</span>
+          {entry.url && <span class="meta">{formatProfileUrl(entry.url)}</span>}
+        </p>
+      ))}
+    </section>
+  )
+}

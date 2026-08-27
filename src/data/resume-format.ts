@@ -72,3 +72,17 @@ export function joinFacts(...facts: (string | undefined)[]): string {
 export function formatProfileUrl(url: string): string {
   return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 }
+
+/**
+ * `Python, C` — a skill category's keywords as one line. The separator lives
+ * here, not in the markup, so the page and the document cannot punctuate the
+ * same category differently.
+ */
+export function formatKeywords(keywords: string[]): string {
+  return keywords.join(", ");
+}
+
+/** `Spanish — Native`. A language with no fluency stated says nothing at all. */
+export function formatSpokenLanguage(language: { language: string; fluency: string }): string {
+  return `${language.language} — ${language.fluency}`;
+}

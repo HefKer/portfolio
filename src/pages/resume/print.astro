@@ -8,12 +8,18 @@
 // renders white-on-black because the build machine preferred dark is a real
 // failure mode. Its only stylesheet is src/styles/resume-print.css.
 import "../../styles/resume-print.css";
+import PrintAwardSection from "../../components/resume/PrintAwardSection.astro";
 import PrintEducationSection from "../../components/resume/PrintEducationSection.astro";
 import PrintPositionSection from "../../components/resume/PrintPositionSection.astro";
+import PrintProjectSection from "../../components/resume/PrintProjectSection.astro";
+import PrintSkillSection from "../../components/resume/PrintSkillSection.astro";
 import { resume } from "../../data/resume";
 import { formatLocation, formatProfileUrl } from "../../data/resume-format";
 
-const { basics, summary, work, leadership, education } = resume;
+// `languages` is deliberately not destructured: spoken languages are a page-only
+// section. The omission is a whole section and it is visible here, which is what
+// keeps the two surfaces from drifting apart per-entry.
+const { basics, summary, work, leadership, education, skills, projects, awards } = resume;
 const location = formatLocation(basics.location);
 const contact = [
   location,
@@ -40,8 +46,14 @@ const contact = [
       <p class="summary">{summary}</p>
     </header>
 
+    <PrintSkillSection categories={skills} />
     <PrintPositionSection heading="Experience" positions={work} />
     <PrintPositionSection heading="Leadership" positions={leadership} />
-    <PrintEducationSection entries={education} />
+    <PrintProjectSection entries={projects} />
+    {/* The last row runs in two columns — see .columns in resume-print.css. */}
+    <div class="columns">
+      <PrintEducationSection entries={education} />
+      <PrintAwardSection entries={awards} />
+    </div>
   </body>
 </html>

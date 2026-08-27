@@ -1,0 +1,31 @@
+---
+// The Awards section on the print route. The document twin of
+// AwardSection.astro — see that file for why the two are separate.
+//
+// One line per award, not the two-line `.position` block the page uses: an
+// award is a title, an awarder, and a month, and on a one-page document a
+// recognition does not get the room a job does.
+import type { Award } from "../../data/resume-schema";
+import { formatMonth, joinFacts } from "../../data/resume-format";
+
+interface Props {
+  entries: Award[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section>
+      <h2>Awards</h2>
+      {entries.map((entry) => (
+        <p class="award">
+          <span class="award-title">{entry.title}</span>
+          {/* One month, no en dash: an award is received, not held. */}
+          <span class="meta">{joinFacts(entry.awarder, formatMonth(entry.date))}</span>
+        </p>
+      ))}
+    </section>
+  )
+}

@@ -1,0 +1,34 @@
+---
+// The Awards section on the resume page.
+//
+// An award is a point-in-time recognition received: one date, never a span.
+// That is what separates it from a position, which is held over time.
+import type { Award } from "../../data/resume-schema";
+import { formatMonth, joinFacts } from "../../data/resume-format";
+
+interface Props {
+  entries: Award[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section class="mt-16" aria-labelledby="awards-heading">
+      <h2 id="awards-heading" class="section-heading text-2xl font-medium">
+        Awards
+      </h2>
+      <div class="mt-6 space-y-4">
+        {entries.map((entry) => (
+          <article>
+            <h3 class="text-lg font-medium">{entry.title}</h3>
+            <p class="text-sm text-base-content/60">
+              {joinFacts(entry.awarder, formatMonth(entry.date))}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}

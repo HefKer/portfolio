@@ -27,6 +27,9 @@ const DOCUMENT_INPUTS = [
   "src/pages/resume/print.astro",
   "src/components/resume/PrintPositionSection.astro",
   "src/components/resume/PrintEducationSection.astro",
+  "src/components/resume/PrintSkillSection.astro",
+  "src/components/resume/PrintProjectSection.astro",
+  "src/components/resume/PrintAwardSection.astro",
   "src/styles/resume-print.css",
   "scripts/generate-resume-document.mjs",
   ".github/workflows/resume-document.yml",
@@ -79,6 +82,11 @@ describe("the resume document workflow", () => {
       // the document.
       "src/components/resume/PositionSection.astro",
       "src/components/resume/EducationSection.astro",
+      "src/components/resume/SkillSection.astro",
+      "src/components/resume/ProjectSection.astro",
+      "src/components/resume/AwardSection.astro",
+      // Spoken languages have no print twin at all: the section is page-only.
+      "src/components/resume/SpokenLanguageSection.astro",
     ];
     for (const path of unrelated) {
       expect(triggers.push.paths.some((glob: string) => matchesGlob(glob, path))).toBe(false);

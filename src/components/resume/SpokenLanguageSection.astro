@@ -1,0 +1,31 @@
+---
+// Spoken languages, on the resume page only.
+//
+// It has no print twin, and that is the design: on a one-page document this
+// spends a whole line to repeat what the Kelly Services position already
+// demonstrates. The page has the room; the document does not. Whole sections,
+// never per-entry flags — see .scratch/resume/PRD.md.
+import type { SpokenLanguage } from "../../data/resume-schema";
+import { formatSpokenLanguage } from "../../data/resume-format";
+
+interface Props {
+  entries: SpokenLanguage[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section class="mt-16" aria-labelledby="languages-heading">
+      <h2 id="languages-heading" class="section-heading text-2xl font-medium">
+        Languages
+      </h2>
+      <ul class="mt-6 space-y-1 text-base-content/85">
+        {entries.map((entry) => (
+          <li>{formatSpokenLanguage(entry)}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}

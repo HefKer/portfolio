@@ -75,6 +75,58 @@ const educationSchema = z
     path: ["expectedEndDate"],
   });
 
+/**
+ * A named category of keywords. The category is not decoration: it is what
+ * lets the document group skills into two dense lines instead of eight.
+ *
+ * There is deliberately no proficiency field, and adding one is not a small
+ * change: it is a claim no reader can check and every reader discounts. The
+ * strict object below is what makes it impossible to add absentmindedly.
+ */
+const skillCategorySchema = z.strictObject({
+  /** The category, e.g. `Technical`. */
+  name: z.string().min(1),
+  keywords: z.array(z.string().min(1)).min(1),
+});
+
+/**
+ * An artifact built, distinct from the position under which it may have been
+ * built. Organising an event is a position; the site built for it is a project.
+ */
+const projectSchema = z.strictObject({
+  name: z.string().min(1),
+  /**
+   * One sentence. Capped because a project that needs a paragraph is competing
+   * with the positions above it — and, unlike a position, it has no highlights
+   * to put that paragraph in.
+   */
+  description: z.string().min(1).max(300),
+  /** Where the artifact lives. Optional: not everything built is published. */
+  url: z.url().optional(),
+});
+
+/**
+ * A point-in-time recognition received. It has a `date` and no span — a
+ * scholarship is awarded on a day, not held from one month to another. That is
+ * the whole reason awards are not positions.
+ */
+const awardSchema = z.strictObject({
+  title: z.string().min(1),
+  date: yearMonth,
+  /** Who conferred it. */
+  awarder: z.string().min(1),
+});
+
+/**
+ * A spoken language. `fluency` is free text — `Native`, `Professional` — and is
+ * not the proficiency field that skills deliberately lack: a language with no
+ * fluency stated says nothing at all, while a skill listed at all says enough.
+ */
+const spokenLanguageSchema = z.strictObject({
+  language: z.string().min(1),
+  fluency: z.string().min(1),
+});
+
 export const resumeSchema = z.strictObject({
   basics: basicsSchema,
   /**
@@ -94,12 +146,27 @@ export const resumeSchema = z.strictObject({
   /** Unpaid positions. Same shape as `work`, and rendered by the same component. */
   leadership: z.array(positionSchema).min(1),
   education: z.array(educationSchema).min(1),
+  /**
+   * The supporting sections. Every one is a required key that may hold an
+   * empty array — present so there is one place to look for a section, and
+   * emptiable so an unwritten one is absent from both surfaces rather than
+   * rendered as a heading over nothing.
+   */
+  skills: z.array(skillCategorySchema),
+  projects: z.array(projectSchema),
+  awards: z.array(awardSchema),
+  /** Spoken languages. Rendered on the page only — see src/pages/resume.astro. */
+  languages: z.array(spokenLanguageSchema),
 });
 
 export type Resume = z.infer<typeof resumeSchema>;
 export type Position = z.infer<typeof positionSchema>;
 export type Basics = z.infer<typeof basicsSchema>;
 export type Education = z.infer<typeof educationSchema>;
+export type SkillCategory = z.infer<typeof skillCategorySchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Award = z.infer<typeof awardSchema>;
+export type SpokenLanguage = z.infer<typeof spokenLanguageSchema>;
 
 /**
  * Throws on malformed source. Deliberately no try/catch and no fallback: a

@@ -1,11 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
+import AwardSection from "../components/resume/AwardSection.astro";
 import EducationSection from "../components/resume/EducationSection.astro";
+import SpokenLanguageSection from "../components/resume/SpokenLanguageSection.astro";
 import PositionSection from "../components/resume/PositionSection.astro";
+import ProjectSection from "../components/resume/ProjectSection.astro";
+import SkillSection from "../components/resume/SkillSection.astro";
 import { resume } from "../data/resume";
 import { formatLocation } from "../data/resume-format";
 
-const { basics, summary, work, leadership, education } = resume;
+const { basics, summary, work, leadership, education, skills, projects, awards, languages } =
+  resume;
 const location = formatLocation(basics.location);
 ---
 
@@ -55,7 +60,15 @@ const location = formatLocation(basics.location);
     </ul>
   </section>
 
+  {/* Section order is identical to the document's, minus the one section the
+      document omits. Skills lead: a reader scanning for a stack finds it before
+      they have to read a single position. */}
+  <SkillSection categories={skills} />
   <PositionSection heading="Experience" positions={work} />
   <PositionSection heading="Leadership" positions={leadership} />
+  <ProjectSection entries={projects} />
   <EducationSection entries={education} />
+  <AwardSection entries={awards} />
+  {/* Page only — see SpokenLanguageSection.astro. */}
+  <SpokenLanguageSection entries={languages} />
 </Base>

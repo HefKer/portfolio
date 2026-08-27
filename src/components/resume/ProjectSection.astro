@@ -1,0 +1,46 @@
+---
+// The Projects section on the resume page.
+//
+// A project is an artifact built, distinct from the position it may have been
+// built under — organising an event is a position; the site built for it is a
+// project. It has no highlights for that reason: what was *done* belongs to the
+// position.
+import type { Project } from "../../data/resume-schema";
+
+interface Props {
+  entries: Project[];
+}
+
+const { entries } = Astro.props;
+---
+
+{
+  entries.length > 0 && (
+    <section class="mt-16" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="section-heading text-2xl font-medium">
+        Projects
+      </h2>
+      <div class="mt-6 space-y-6">
+        {entries.map((entry) => (
+          <article>
+            <h3 class="text-lg font-medium">
+              {entry.url ? (
+                <a
+                  href={entry.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-hover"
+                >
+                  {entry.name}
+                </a>
+              ) : (
+                entry.name
+              )}
+            </h3>
+            <p class="mt-1 text-base-content/85">{entry.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}

@@ -24,10 +24,12 @@ const { heading, positions } = Astro.props;
     positions.map((position) => (
       <article class="position">
         <div class="position-head">
-          <h3>{position.position}</h3>
+          <h3>
+            {position.position}
+            <span class="org">{position.name}</span>
+          </h3>
           <p class="dates">{formatSpan(position.startDate, position.endDate)}</p>
         </div>
-        <p class="org">{position.name}</p>
         <ul class="highlights">
           {position.highlights.map((highlight) => (
             <li>{highlight}</li>

@@ -9,8 +9,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { resume } from "../data/resume";
 import {
   formatCredential,
+  formatKeywords,
+  formatSpokenLanguage,
+  formatMonth,
   formatEducationSpan,
+  formatProfileUrl,
   formatScore,
+  joinFacts,
   formatSpan,
 } from "../data/resume-format";
 import Page from "../pages/resume.astro";
@@ -87,10 +92,52 @@ describe("shared resume text", () => {
     },
   );
 
+  it.each(resume.skills.map((skill) => [skill.name, skill] as const))(
+    "renders the %s skill category on both surfaces",
+    (_name, skill) => {
+      for (const surface of [page, printRoute]) {
+        expect(surface).toContain(skill.name);
+        expect(surface).toContain(formatKeywords(skill.keywords));
+      }
+    },
+  );
+
+  it.each(resume.projects.map((project) => [project.name, project] as const))(
+    "renders the %s project on both surfaces",
+    (_name, project) => {
+      for (const surface of [page, printRoute]) {
+        expect(surface).toContain(shared(project.name));
+        expect(surface).toContain(shared(project.description));
+      }
+      // The page links a project; the document, being paper, prints the URL.
+      if (project.url) {
+        expect(pageHtml).toContain(`href="${project.url}"`);
+        expect(printRoute).toContain(formatProfileUrl(project.url));
+      }
+    },
+  );
+
+  it.each(resume.awards.map((award, index) => [`${award.title} ${award.date}`, index] as const))(
+    "renders the %s award on both surfaces",
+    (_label, index) => {
+      const award = resume.awards[index];
+      for (const surface of [page, printRoute]) {
+        expect(surface).toContain(shared(award.title));
+        // The joined string, not the two facts separately: a surface that
+        // punctuates this line its own way still contains both halves, which
+        // is how a divergence hides from a test that only looks for them.
+        expect(surface).toContain(joinFacts(award.awarder, formatMonth(award.date)));
+      }
+    },
+  );
+
   it.each([
     ["Experience", resume.work],
     ["Leadership", resume.leadership],
     ["Education", resume.education],
+    ["Skills", resume.skills],
+    ["Projects", resume.projects],
+    ["Awards", resume.awards],
   ])("heads the %s section identically on both surfaces", (heading, entries) => {
     // A section with no entries renders on neither surface — that is how an
     // unwritten `work` stays out of the published document.
@@ -127,10 +174,34 @@ describe("the print route", () => {
     expect(printHtml).not.toContain("<details");
   });
 
-  it("renders one article per entry, all of them", () => {
+  it("renders one block per entry, all of them", () => {
+    // Positions and credentials are articles; a project and an award are each
+    // compacted to a single flowing line, which is what keeps the document to
+    // one page. Counted together, nothing may go missing.
     const articles = printHtml.match(/<article/g) ?? [];
     expect(articles).toHaveLength(
       resume.work.length + resume.leadership.length + resume.education.length,
     );
+    expect(printHtml.match(/class="project"/g) ?? []).toHaveLength(resume.projects.length);
+    expect(printHtml.match(/class="award"/g) ?? []).toHaveLength(resume.awards.length);
+  });
+});
+
+describe("spoken languages", () => {
+  // The one section the page carries and the document does not. Whole sections,
+  // never per-entry flags: coarse and visible is what keeps the two surfaces
+  // from silently drifting apart. See .scratch/resume/PRD.md.
+  it("renders on the page", () => {
+    expect(page).toContain("Languages");
+    for (const language of resume.languages) {
+      expect(page).toContain(formatSpokenLanguage(language));
+    }
+  });
+
+  it("is left out of the document, where the line is not worth spending", () => {
+    expect(printRoute).not.toContain("Languages");
+    for (const language of resume.languages) {
+      expect(printRoute).not.toContain(formatSpokenLanguage(language));
+    }
   });
 });

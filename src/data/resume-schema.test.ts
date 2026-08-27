@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseResume } from "./resume-schema";
 
@@ -35,7 +36,33 @@ education:
     startDate: 2024-08
     endDate: null
     score: "4.0"
+skills:
+  - name: Technical
+    keywords:
+      - FastAPI
+      - SQLite
+projects:
+  - name: A built thing
+    description: A thing that was built.
+    url: https://github.com/HefKer/nixos-config
+awards:
+  - title: An honour
+    date: 2024-12
+    awarder: Houston City College
+languages:
+  - language: English
+    fluency: Native
 `;
+
+/** Swaps a top-level section for other lines, or for nothing at all. */
+const replaceSection = (yaml: string, section: string, replacement: string) => {
+  const lines = yaml.split("\n");
+  const start = lines.findIndex((line) => line.startsWith(`${section}:`));
+  let end = start + 1;
+  while (end < lines.length && /^\s/.test(lines[end])) end++;
+  const kept = replacement === "" ? [] : [replacement];
+  return [...lines.slice(0, start), ...kept, ...lines.slice(end)].join("\n");
+};
 
 // Section regexes are line-anchored on purpose: `network:` contains "work:",
 // so an unanchored /work:/ rewrites the profiles block instead.
@@ -95,12 +122,12 @@ describe("parseResume", () => {
 
   it("requires at least one leadership position", () => {
     expect(() =>
-      parseResume(valid.replace(/^leadership:[\s\S]*?(?=^education:)/m, "leadership: []\n")),
+      parseResume(replaceSection(valid, "leadership", "leadership: []")),
     ).toThrow();
   });
 
   it("requires at least one education entry", () => {
-    expect(() => parseResume(valid.replace(/^education:[\s\S]*$/m, "education: []\n"))).toThrow();
+    expect(() => parseResume(replaceSection(valid, "education", "education: []"))).toThrow();
   });
 
   it("reads endDate: null as a current position", () => {
@@ -142,7 +169,7 @@ describe("parseResume", () => {
   it("accepts an empty work section rather than forcing a placeholder", () => {
     // The document is regenerated and committed on every push, so a required
     // paid position would be a fake employer published at a permanent URL.
-    const resume = parseResume(valid.replace(/^work:[\s\S]*?(?=^leadership:)/m, "work: []\n"));
+    const resume = parseResume(replaceSection(valid, "work", "work: []"));
     expect(resume.work).toEqual([]);
   });
 });
@@ -156,4 +183,108 @@ describe("the real source", () => {
     );
     expect(() => parseResume(source)).not.toThrow();
   });
+});
+
+describe("skills", () => {
+  it("reads a category with its keywords", () => {
+    const [skill] = parseResume(valid).skills;
+    expect(skill.name).toBe("Technical");
+    expect(skill.keywords).toEqual(["FastAPI", "SQLite"]);
+  });
+
+  it("rejects a proficiency level on a skill", () => {
+    // Not rendered and not modelled, so the temptation cannot arise. The
+    // strict object is what enforces it; this test is what keeps it enforced.
+    expect(() =>
+      parseResume(valid.replace("  - name: Technical", "  - name: Technical\n    level: Advanced")),
+    ).toThrow();
+  });
+
+  it("declares no proficiency key anywhere in the schema", () => {
+    const source = readFileSync(new URL("./resume-schema.ts", import.meta.url), "utf8");
+    expect(source).not.toMatch(/^\s*(level|proficiency)\b/m);
+  });
+
+  it("rejects a category with no keywords", () => {
+    // A named category holding nothing is a heading, not a skill.
+    expect(() => parseResume(valid.replace("      - FastAPI\n      - SQLite\n", ""))).toThrow();
+  });
+});
+
+describe("awards", () => {
+  it("reads a point-in-time recognition", () => {
+    const [award] = parseResume(valid).awards;
+    expect(award).toEqual({
+      title: "An honour",
+      date: "2024-12",
+      awarder: "Houston City College",
+    });
+  });
+
+  it.each(["startDate", "endDate"])("rejects %s on an award — it has a date, never a span", (field) => {
+    expect(() =>
+      parseResume(valid.replace("    date: 2024-12", `    date: 2024-12\n    ${field}: 2024-09`)),
+    ).toThrow();
+  });
+
+  it("rejects an award with no date", () => {
+    expect(() => parseResume(valid.replace("    date: 2024-12\n", ""))).toThrow();
+  });
+});
+
+describe("projects", () => {
+  it("reads an artifact built", () => {
+    const [project] = parseResume(valid).projects;
+    expect(project.name).toBe("A built thing");
+    expect(project.url).toBe("https://github.com/HefKer/nixos-config");
+  });
+
+  it("keeps the url optional — not every artifact built is published", () => {
+    const source = valid.replace("    url: https://github.com/HefKer/nixos-config\n", "");
+    expect(parseResume(source).projects[0].url).toBeUndefined();
+  });
+
+  it("rejects a url that is not one", () => {
+    expect(() =>
+      parseResume(valid.replace("https://github.com/HefKer/nixos-config", "HefKer/nixos-config")),
+    ).toThrow();
+  });
+
+  it("rejects a description that has crept into a paragraph", () => {
+    expect(() =>
+      parseResume(valid.replace("A thing that was built.", "word ".repeat(100))),
+    ).toThrow();
+  });
+
+  it("rejects highlights on a project — a project is an artifact, not a position", () => {
+    expect(() =>
+      parseResume(valid.replace("    description: A thing that was built.", "    description: A thing that was built.\n    highlights: []")),
+    ).toThrow();
+  });
+});
+
+describe("languages", () => {
+  it("reads a spoken language and its fluency", () => {
+    expect(parseResume(valid).languages).toEqual([
+      { language: "English", fluency: "Native" },
+    ]);
+  });
+});
+
+describe("the supporting sections", () => {
+  const sections = ["skills", "projects", "awards", "languages"] as const;
+
+  it.each(sections)(
+    "accepts an empty %s section rather than forcing a placeholder",
+    (section) => {
+      expect(parseResume(replaceSection(valid, section, `${section}: []`))[section]).toEqual([]);
+    },
+  );
+
+  it.each(sections)(
+    "requires the %s key, so every section has one place to look",
+    (section) => {
+      expect(() => parseResume(replaceSection(valid, section, ""))).toThrow();
+    },
+  );
 });

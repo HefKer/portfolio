@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   formatCredential,
+  formatKeywords,
+  formatSpokenLanguage,
   formatLocation,
   formatMonth,
   formatProfileUrl,
@@ -98,6 +100,22 @@ describe("formatEducationSpan", () => {
   it("falls back to Present when no end is known at all", () => {
     expect(formatEducationSpan("2024-09", null, undefined)).toBe(
       "Sep 2024 – Present",
+    );
+  });
+});
+
+describe("formatKeywords", () => {
+  it("runs a category's keywords together as one line", () => {
+    // One string, not a list the markup joins: the page and the document must
+    // not be able to punctuate the same category differently.
+    expect(formatKeywords(["Python", "C"])).toBe("Python, C");
+  });
+});
+
+describe("formatSpokenLanguage", () => {
+  it("states the language and how well it is spoken", () => {
+    expect(formatSpokenLanguage({ language: "Spanish", fluency: "Native" })).toBe(
+      "Spanish — Native",
     );
   });
 });

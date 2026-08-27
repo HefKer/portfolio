@@ -98,3 +98,77 @@ education:
     endDate: null
     expectedEndDate: "2026-12"
     score: "4.0"
+
+# Categories, not a flat list, and no proficiency levels anywhere — see the
+# schema. The categories are what let the document group these into three dense
+# lines instead of twenty. `Programming` rather than `Languages`: `languages`
+# below is the spoken kind, and two sections with one heading is a trap.
+skills:
+  - name: Programming
+    keywords:
+      - Python
+      - C
+
+  - name: Technical
+    keywords:
+      - FastAPI
+      - API integration
+      - Web scraping (Selenium, Playwright)
+      - SQLite
+      - Markdown documentation
+      - AI-assisted development
+
+  - name: Tools
+    keywords:
+      - Git
+      - GitHub
+      - Linux (NixOS)
+      - Neovim
+      - Docker
+      - Astro
+      - Tailwind
+
+# Artifacts built — not the positions they were built under. HackHCC is
+# deliberately absent here: organising it is the Director of Logistics position
+# in `leadership`, and listing it twice on one page spends a line to repeat a
+# claim already made.
+#
+# Cross-checked against the landing-page cards in src/components/Projects.astro:
+# these make the same claims about the same artifacts, and must not drift apart
+# in substance. The wording is not shared verbatim, and can't be. The card for
+# this site opens "This site", which is meaningless in a PDF detached from it,
+# and the document prefixes each description with the project name and an em
+# dash, so a description that opens with one reads as two dashes in a row.
+projects:
+  - name: nixos-config
+    description: >-
+      Declarative NixOS config: a full, reproducible Linux desktop and dev
+      environment as version-controlled code, redeployable from one command.
+    url: https://github.com/HefKer/nixos-config
+
+  - name: hefker.dev
+    description: >-
+      Personal portfolio site: an Astro and Tailwind static site deployed on
+      Cloudflare Pages.
+    url: https://github.com/HefKer/portfolio
+
+# Point-in-time recognitions: a date each, never a span. The term is what is
+# recorded — Spring 2025 and Fall 2025 — dated to the month each term ends.
+awards:
+  - title: Dean's List
+    date: "2025-05"
+    awarder: Houston City College
+
+  - title: Dean's List
+    date: "2025-12"
+    awarder: Houston City College
+
+# Spoken languages, and the one section the document omits: the Kelly Services
+# position already demonstrates professional interpretation in both, so on a
+# one-page document this would spend a line to repeat it. The page has the room.
+languages:
+  - language: English
+    fluency: Native
+
+  - language: Spanish
+    fluency: Native

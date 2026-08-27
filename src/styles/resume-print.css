@@ -10,7 +10,10 @@
 
 @page {
   size: letter;
-  margin: 0.55in 0.6in;
+  /* 0.5in is the tightest margin every consumer printer honours. The extra
+     line-width it buys is worth more here than the whitespace: a wider measure
+     is fewer wrapped lines, and wrapped lines are what cost the second page. */
+  margin: 0.5in 0.55in;
 }
 
 *,
@@ -25,8 +28,8 @@ html {
   background: #ffffff;
   color: #16181d;
   font-family: "Inter Variable", Helvetica, Arial, sans-serif;
-  font-size: 10.5pt;
-  line-height: 1.4;
+  font-size: 9.75pt;
+  line-height: 1.3;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -35,7 +38,7 @@ body {
   margin: 0;
   /* Only applies in a browser; the PDF gets its width from @page. */
   max-width: 7.3in;
-  padding: 0.55in 0.6in;
+  padding: 0.5in 0.55in;
   margin-inline: auto;
 }
 
@@ -56,7 +59,7 @@ h3 {
 }
 
 h1 {
-  font-size: 19pt;
+  font-size: 18pt;
   letter-spacing: -0.01em;
 }
 
@@ -67,11 +70,11 @@ h2 {
   color: #3c4250;
   border-bottom: 0.5pt solid #b9bfcb;
   padding-bottom: 2pt;
-  margin-bottom: 8pt;
+  margin-bottom: 5pt;
 }
 
 h3 {
-  font-size: 11pt;
+  font-size: 10.5pt;
 }
 
 p {
@@ -84,13 +87,13 @@ a {
 }
 
 .label {
-  margin-top: 2pt;
-  font-size: 11pt;
+  margin-top: 1pt;
+  font-size: 10.5pt;
   color: #3c4250;
 }
 
 .contact {
-  margin-top: 4pt;
+  margin-top: 3pt;
   font-size: 9pt;
   color: #4a5162;
 }
@@ -100,11 +103,11 @@ a {
 }
 
 .summary {
-  margin-top: 10pt;
+  margin-top: 8pt;
 }
 
 section {
-  margin-top: 16pt;
+  margin-top: 9pt;
 }
 
 /* Keep a heading with the entry under it. Deliberately not `break-inside:
@@ -115,7 +118,7 @@ h2 {
 }
 
 .position + .position {
-  margin-top: 10pt;
+  margin-top: 6pt;
 }
 
 .position {
@@ -129,22 +132,99 @@ h2 {
   gap: 12pt;
 }
 
+/* Inline inside a position's `h3`, on its own line under a credential. Either
+   way it is the organization, and it is never the loudest thing on the line. */
 .org {
   color: #3c4250;
+  font-weight: 400;
 }
 
-.dates {
+h3 .org::before {
+  content: " — ";
+}
+
+/* `.meta` is `.dates` for the things that are not dates — a project's URL sits
+   where a position's span does, and must be typeset the same. */
+.dates,
+.meta {
   flex: none;
-  font-size: 9.5pt;
+  font-size: 9pt;
   color: #4a5162;
+}
+
+/* Only a date may refuse to wrap: it is short, and a span broken across two
+   lines reads as two dates. An awarder or a URL sits in a half-width column in
+   the two-column band, where nowrap would overflow it. */
+.dates {
   white-space: nowrap;
 }
 
+/* Skills are paragraphs, not bullets: one dense line per category is the whole
+   reason categories exist. */
+.skill + .skill {
+  margin-top: 2pt;
+}
+
+/* Education and Awards sit side by side: both are short, and stacked they spend
+   two section headings and two section gaps on four lines of text. This is the
+   only place the document departs from one column, and it is the last row on
+   the page, where a two-column band reads as a footer rather than a layout. */
+.columns {
+  display: flex;
+  gap: 20pt;
+  align-items: flex-start;
+  margin-top: 9pt;
+  break-inside: avoid;
+}
+
+.columns > section {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* A project runs as one flowing block — name, sentence, URL — rather than the
+   three lines a position's head takes. See PrintProjectSection.astro. */
+.project {
+  break-inside: avoid;
+}
+
+.project + .project {
+  margin-top: 3pt;
+}
+
+.project-name {
+  font-weight: 600;
+}
+
+.project-name::after {
+  content: " — ";
+  font-weight: 400;
+}
+
+.project .meta::before {
+  content: " · ";
+}
+
+/* An award is one line: a title, who gave it, and when. Two would be a whole
+   position's worth of page for a fact that fits in eight words. */
+.award + .award {
+  margin-top: 2pt;
+}
+
+.award .meta::before {
+  content: " — ";
+}
+
+.skill-name {
+  font-weight: 600;
+}
+
 ul.highlights {
-  margin: 4pt 0 0;
-  padding-left: 14pt;
+  margin: 3pt 0 0;
+  padding-left: 13pt;
 }
 
 ul.highlights li {
-  margin-top: 2pt;
+  margin-top: 1.5pt;
 }
