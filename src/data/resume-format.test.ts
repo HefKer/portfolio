@@ -5,6 +5,7 @@ import {
   formatMonth,
   formatProfileUrl,
   formatScore,
+  formatEducationSpan,
   formatSpan,
   joinFacts,
 } from "./resume-format";
@@ -77,5 +78,26 @@ describe("joinFacts", () => {
 
   it("drops a fact that isn't there rather than leaving a dangling separator", () => {
     expect(joinFacts("Aug 2024 – Present", undefined)).toBe("Aug 2024 – Present");
+  });
+});
+
+describe("formatEducationSpan", () => {
+  it("renders a finished credential as a plain span", () => {
+    expect(formatEducationSpan("2024-09", "2026-12", undefined)).toBe(
+      "Sep 2024 – Dec 2026",
+    );
+  });
+
+  it("marks an unfinished credential's end date as expected", () => {
+    // Without the word, an in-progress degree reads as already conferred.
+    expect(formatEducationSpan("2024-09", null, "2026-12")).toBe(
+      "Sep 2024 – Expected Dec 2026",
+    );
+  });
+
+  it("falls back to Present when no end is known at all", () => {
+    expect(formatEducationSpan("2024-09", null, undefined)).toBe(
+      "Sep 2024 – Present",
+    );
   });
 });

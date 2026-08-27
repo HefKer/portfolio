@@ -23,6 +23,25 @@ export function formatLocation(location: { city: string; region: string }): stri
   return `${location.city}, ${location.region}`;
 }
 
+/**
+ * The span for a credential. An unfinished one has no `endDate` but may still
+ * have an `expectedEndDate`, which renders as `Expected Dec 2026` — without the
+ * word, an in-progress degree reads as already conferred.
+ *
+ * Deliberately not derived by comparing the end date against today's clock:
+ * the document is a committed build artifact, and a span whose wording depends
+ * on when it was rendered lets the page and the document drift apart.
+ */
+export function formatEducationSpan(
+  startDate: string,
+  endDate: string | null,
+  expectedEndDate: string | undefined,
+): string {
+  if (endDate) return formatSpan(startDate, endDate);
+  const end = expectedEndDate ? `Expected ${formatMonth(expectedEndDate)}` : "Present";
+  return `${formatMonth(startDate)} – ${end}`;
+}
+
 /** `Associate of Science, Computer Science` — the credential, then the field. */
 export function formatCredential(education: { studyType: string; area: string }): string {
   return `${education.studyType}, ${education.area}`;

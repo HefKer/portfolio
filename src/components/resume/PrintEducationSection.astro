@@ -4,8 +4,8 @@
 import type { Education } from "../../data/resume-schema";
 import {
   formatCredential,
+  formatEducationSpan,
   formatScore,
-  formatSpan,
   joinFacts,
 } from "../../data/resume-format";
 
@@ -24,7 +24,7 @@ const { entries } = Astro.props;
         <article class="position">
           <div class="position-head">
             <h3>{entry.institution}</h3>
-            <p class="dates">{formatSpan(entry.startDate, entry.endDate)}</p>
+            <p class="dates">{formatEducationSpan(entry.startDate, entry.endDate, entry.expectedEndDate)}</p>
           </div>
           <p class="org">
             {joinFacts(formatCredential(entry), formatScore(entry.score))}

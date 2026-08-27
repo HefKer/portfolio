@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { resume } from "../data/resume";
 import {
   formatCredential,
+  formatEducationSpan,
   formatScore,
   formatSpan,
 } from "../data/resume-format";
@@ -78,7 +79,9 @@ describe("shared resume text", () => {
       for (const surface of [page, printRoute]) {
         expect(surface).toContain(shared(entry.institution));
         expect(surface).toContain(formatCredential(entry));
-        expect(surface).toContain(formatSpan(entry.startDate, entry.endDate));
+        expect(surface).toContain(
+          formatEducationSpan(entry.startDate, entry.endDate, entry.expectedEndDate),
+        );
         if (entry.score) expect(surface).toContain(formatScore(entry.score)!);
       }
     },

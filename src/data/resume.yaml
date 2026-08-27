@@ -33,45 +33,68 @@ summary: >-
   full-stack junior developer roles. Builds backend services, Linux tooling,
   and small utilities with Python, Nix, and Astro.
 
-# Paid positions. Empty until you paste the real ones — deliberately, not as
-# an oversight. The document is regenerated and committed on every push, so
-# anything written here is *published* at hefker.dev/resume.pdf, not drafted.
-# An absent Experience section is honest; a placeholder employer is not.
-#
-# TODO(you): the site says you interpreted before moving into software. Add the
-# employer, the exact title, the month span, and the highlights, and the
-# Experience section appears on both surfaces on its own.
-work: []
+work:
+  - name: Kelly Services
+    position: Language Interpreter
+    startDate: "2023-09"
+    endDate: "2024-03"
+    highlights:
+      - >-
+        Delivered on-demand English and Spanish interpretation in
+        high-pressure, customer-facing settings including banking, insurance,
+        and 911 dispatch.
+      - Managed confidential information under strict ethical standards.
 
 leadership:
   - name: Computer Science Association, Houston City College
-    position: Vice President
-    startDate: "2025-05" # TODO(you): confirm the month
+    position: Vice President of Operations
+    startDate: "2026-06"
     endDate: null
     highlights:
-      - Improving the organization's internal systems so that its processes
-        outlast any single officer's term.
-      - Runs workshops for members on Linux tooling and version control.
-
-  - name: "HackHCC: Coderunners"
-    position: Director of Logistics
-    startDate: "2025-05" # TODO(you): confirm the span
-    endDate: null
-    highlights:
-      # TODO(you): replace with the specifics — venue, sponsors, day-of run of
-      # show, headcount. This one states only what the landing page already
-      # says, which is true but thin.
       - >-
-        Directs logistics for HackHCC: Coderunners, Houston City College's
-        student hackathon.
+        Co-leads an 11-member executive board coordinating programming for 100+
+        active members, and 700+ cumulative across the organization's history.
+      - >-
+        Restructured the organization from a Chief Officers to a Directors
+        model in the internal knowledge base; built an event-planning backlog
+        and onboarding runbooks establishing institutional continuity across
+        semesters.
 
-# TODO(you): the landing page says "CS student at Houston City College" and
-# nothing more, so the credential, the field, and the start month below are all
-# assumptions. Confirm every one of them before this ships.
+  - name: "HackHCC: Coderunners 2026, Computer Science Association"
+    position: Director of Logistics
+    startDate: "2025-11"
+    endDate: "2026-05"
+    highlights:
+      - >-
+        Houston City College's inaugural MLH-partnered hackathon: 300
+        registrations, 100+ attendees, 28 project submissions.
+      - >-
+        Owned the logistics workstream end-to-end over a 7-month planning
+        period; served as primary liaison between student organizers and HCC
+        institutional stakeholders — Dean, Risk Management, Chief of Police,
+        venue director, tech team, funding department, and legal.
+      - >-
+        Personally secured a $4,000 internal HCC department sponsorship, and
+        coordinated with organizing partner MLH (Major League Hacking).
+      - >-
+        Negotiated venue access, security coverage, and overnight protocol with
+        HCC West Houston Institute and HCC Police.
+
+  - name: Computer Science Association, Houston City College
+    position: Chief Strategy Officer
+    startDate: "2025-10"
+    endDate: "2026-05"
+    highlights:
+      - >-
+        Presented multiple workshops on Git, GitHub, and software development;
+        mentored new CS and tech students at weekly meetups.
+      - Served as a mentor and judge for HackHCC 2026.
+
 education:
   - institution: Houston City College
     area: Computer Science
     studyType: Associate of Science
-    startDate: "2024-08"
-    endDate: null # in progress
+    startDate: "2024-09"
+    endDate: null
+    expectedEndDate: "2026-12"
     score: "4.0"

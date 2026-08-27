@@ -65,6 +65,23 @@ describe("parseResume", () => {
     expect(parseResume(valid).education[0].endDate).toBeNull();
   });
 
+  it("reads an expected end date for a credential still in progress", () => {
+    const withExpected = valid.replace(
+      "    endDate: null\n    score:",
+      '    endDate: null\n    expectedEndDate: "2026-12"\n    score:',
+    );
+    expect(parseResume(withExpected).education[0].expectedEndDate).toBe("2026-12");
+  });
+
+  it("rejects a credential that has both ended and is expected to end", () => {
+    // One or the other. Both set is a contradiction, not a fallback.
+    const both = valid.replace(
+      "    endDate: null\n    score:",
+      '    endDate: "2026-08"\n    expectedEndDate: "2026-12"\n    score:',
+    );
+    expect(() => parseResume(both)).toThrow();
+  });
+
   it("keeps score optional — not every credential has one worth stating", () => {
     const resume = parseResume(valid.replace('    score: "4.0"\n', ""));
     expect(resume.education[0].score).toBeUndefined();

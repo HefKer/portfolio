@@ -47,22 +47,33 @@ const positionSchema = z.strictObject({
  * A credential, not a position: it has no highlights, because what was done
  * while enrolled belongs under a position or a project.
  */
-const educationSchema = z.strictObject({
-  institution: z.string().min(1),
-  /** The field, e.g. `Computer Science`. */
-  area: z.string().min(1),
-  /** The credential, e.g. `Associate of Science`. */
-  studyType: z.string().min(1),
-  startDate: yearMonth,
-  /** `null` means in progress. */
-  endDate: yearMonth.nullable(),
-  /**
-   * GPA — JSON Resume's name for it. A string, not a number: `4.0` in YAML is
-   * the number 4, which renders as `4`. Optional; not every credential has a
-   * score worth stating.
-   */
-  score: z.string().min(1).optional(),
-});
+const educationSchema = z
+  .strictObject({
+    institution: z.string().min(1),
+    /** The field, e.g. `Computer Science`. */
+    area: z.string().min(1),
+    /** The credential, e.g. `Associate of Science`. */
+    studyType: z.string().min(1),
+    startDate: yearMonth,
+    /** `null` means in progress; see `expectedEndDate`. */
+    endDate: yearMonth.nullable(),
+    /**
+     * When the credential is expected, for one still in progress. Renders as
+     * `Expected Dec 2026`. Never set alongside `endDate` — a credential has
+     * either been conferred or has not.
+     */
+    expectedEndDate: yearMonth.optional(),
+    /**
+     * GPA — JSON Resume's name for it. A string, not a number: `4.0` in YAML is
+     * the number 4, which renders as `4`. Optional; not every credential has a
+     * score worth stating.
+     */
+    score: z.string().min(1).optional(),
+  })
+  .refine((education) => !(education.endDate && education.expectedEndDate), {
+    message: "a credential has either ended or is expected to end, not both",
+    path: ["expectedEndDate"],
+  });
 
 export const resumeSchema = z.strictObject({
   basics: basicsSchema,
